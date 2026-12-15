@@ -1,0 +1,27 @@
+{
+  "lore_1": {
+    "text": "Birinchi yozuv: O‘rmon ildizlari qadimiy muhrni ushlab turibdi."
+  },
+  "lore_2": {
+    "text": "Ikkinchi yozuv: Aks-sado g‘orlarda yo‘qolgan ruhlarning sadosidir."
+  },
+  "lore_3": {
+    "text": "Uchinchi yozuv: Soyabon shoxlari yorug‘likni qo‘riqlaydi."
+  },
+  "lore_4": {
+    "text": "To‘rtinchi yozuv: Yurak oldida ikki yo‘l bor — muhrlash yoki qo‘yib yuborish."
+  },
+  "h04": {
+    "text": "O‘rmon yuragi oldida turibsan. Qanday qaror qilasan?",
+    "choices": [
+      {
+        "id": "seal",
+        "label": "Yurakni muhrlash"
+      },
+      {
+        "id": "release",
+        "label": "Aks-sadoni qo‘yib yuborish"
+      }
+    ]
+  }
+}

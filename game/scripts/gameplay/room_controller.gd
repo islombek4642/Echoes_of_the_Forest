@@ -34,7 +34,32 @@ func _ready() -> void:
 		gate.body_entered.connect(_on_internal_gate_entered)
 
 	_spawn_actors()
+	_attach_ui()
 	_maybe_show_tutorial()
+
+
+func _attach_ui() -> void:
+	var hud_scene: PackedScene = load("res://scenes/ui/hud.tscn")
+	if hud_scene != null:
+		var hud := hud_scene.instantiate()
+		add_child(hud)
+		for overlay_path in [
+			"res://scenes/ui/map.tscn",
+			"res://scenes/ui/quest_log.tscn",
+			"res://scenes/ui/dialogue.tscn",
+			"res://scenes/main/pause.tscn",
+		]:
+			var overlay_scene: PackedScene = load(overlay_path)
+			if overlay_scene != null:
+				hud.add_child(overlay_scene.instantiate())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if room_id == "h04" and event.is_action_pressed("interact"):
+		var dlg := find_child("DialogueBox", true, false)
+		if dlg != null and dlg.has_method("open_entry"):
+			dlg.open_entry("h04")
+			get_viewport().set_input_as_handled()
 
 
 func _on_pit_entered(body: Node) -> void:
