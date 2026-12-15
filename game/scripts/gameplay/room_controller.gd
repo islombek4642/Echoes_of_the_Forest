@@ -109,6 +109,8 @@ func _play_biome_music() -> void:
 	var am := get_node_or_null("/root/AudioManager")
 	if am == null:
 		return
+	if am.has_method("play_ambience"):
+		am.play_ambience("ambience_forest")
 	if get_node_or_null("BossSpawn") != null:
 		am.play_music("music_boss")
 	else:

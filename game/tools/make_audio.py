@@ -36,8 +36,10 @@ def main() -> None:
     write_tone(os.path.join(SFX_DIR, "step.wav"), [135.0, 95.0], 0.06, 0.12)
     write_tone(os.path.join(SFX_DIR, "dash.wav"), [480.0, 320.0, 210.0], 0.14, 0.2)
     write_tone(os.path.join(SFX_DIR, "unlock.wav"), [523.25, 659.25, 783.99, 1046.5], 0.42, 0.24)
+    write_tone(os.path.join(SFX_DIR, "ui_click.wav"), [620.0, 780.0], 0.05, 0.15)
     write_tone(os.path.join(MUSIC_DIR, "music_grove.wav"), [220.0, 261.63, 329.63, 293.66, 261.63, 220.0], 2.4, 0.13)
     write_tone(os.path.join(MUSIC_DIR, "music_boss.wav"), [164.81, 196.0, 220.0, 185.0, 164.81], 1.6, 0.15)
+    write_tone(os.path.join(MUSIC_DIR, "ambience_forest.wav"), [110.0, 116.54, 110.0], 2.0, 0.04)
 
 
 if __name__ == "__main__":

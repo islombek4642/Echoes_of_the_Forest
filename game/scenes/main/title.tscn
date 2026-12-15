@@ -1,10 +1,13 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/Rogue_Hooded.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/floor_dirt_large.gltf.glb" id="3"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/pillar_decorated.gltf.glb" id="4"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/torch_lit.gltf.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/nature/trees_A_large.gltf" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/nature/hills_A_trees.gltf" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/nature/rock_single_A.gltf" id="8"]
 
 [sub_resource type="ProceduralSkyMaterial" id="1"]
 sky_top_color = Color(0.08, 0.22, 0.19, 1)
@@ -79,6 +82,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.8, -0.3)
 light_color = Color(0.4, 0.95, 0.68, 1)
 light_energy = 2.6
 omni_range = 7.0
+
+[node name="ForestTrees" parent="Backdrop/SubViewport/Diorama" instance=ExtResource("6")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, -1.5, 0, -2.5)
+
+[node name="ForestHill" parent="Backdrop/SubViewport/Diorama" instance=ExtResource("7")]
+transform = Transform3D(4.0, 0, 0, 0, 4.0, 0, 0, 0, 4.0, 2.8, -0.2, -5.5)
+
+[node name="ForestRock" parent="Backdrop/SubViewport/Diorama" instance=ExtResource("8")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -2.6, 0, -0.8)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1

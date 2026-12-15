@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/room_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/gameplay/camera_rig_3d.gd" id="2"]
@@ -6,6 +6,11 @@
 [ext_resource type="PackedScene" path="res://assets/models/environment/floor_dirt_large_rocky.gltf.glb" id="4"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/pillar.gltf.glb" id="5"]
 [ext_resource type="PackedScene" path="res://assets/models/environment/wall_arched.gltf.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wall_cracked.gltf.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/props/rubble_large.gltf.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/nature/rock_single_C.gltf" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/props/banner_blue.gltf.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/nature/mountain_A_grass_trees.gltf" id="11"]
 
 [sub_resource type="BoxShape3D" id="floor_full"]
 size = Vector3(28, 1, 4)
@@ -16,11 +21,18 @@ size = Vector3(1, 14, 4)
 [sub_resource type="BoxShape3D" id="ledge"]
 size = Vector3(9, 1, 4)
 
+[sub_resource type="BoxShape3D" id="plat_shape"]
+size = Vector3(4.2, 0.6, 3.0)
+
 [sub_resource type="BoxShape3D" id="gate"]
 size = Vector3(4, 3, 3)
 
 [sub_resource type="BoxShape3D" id="shaft_wall"]
 size = Vector3(1.5, 5, 4)
+
+[sub_resource type="StandardMaterial3D" id="subfloor_mat"]
+albedo_color = Color(0.06, 0.09, 0.14, 1)
+roughness = 0.92
 
 [node name="c06" type="Node3D"]
 script = ExtResource("1")
@@ -28,7 +40,7 @@ room_id = "c06"
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.321394, 0.383022, 0, 0.766044, 0.642788, -0.5, -0.55667, 0.663414, 0, 12, 8)
-light_energy = 1.35
+light_energy = 1.4
 shadow_enabled = true
 
 [node name="Camera3D" type="Camera3D" parent="."]
@@ -50,32 +62,38 @@ shape = SubResource("wall")
 [node name="BgWall0" parent="." instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, -3.2)
 
-[node name="BgPillar0" parent="." instance=ExtResource("5")]
+[node name="BgAccent0" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 0, -2.2)
 
 [node name="BgWall1" parent="." instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, -3.2)
 
-[node name="BgPillar1" parent="." instance=ExtResource("5")]
+[node name="BgAccent1" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0, -2.2)
 
 [node name="BgWall2" parent="." instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -3.2)
 
-[node name="BgPillar2" parent="." instance=ExtResource("5")]
+[node name="BgAccent2" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, -2.2)
 
 [node name="BgWall3" parent="." instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, -3.2)
 
-[node name="BgPillar3" parent="." instance=ExtResource("5")]
+[node name="BgAccent3" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 0, -2.2)
 
 [node name="BgWall4" parent="." instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, -3.2)
 
-[node name="BgPillar4" parent="." instance=ExtResource("5")]
+[node name="BgAccent4" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, -2.2)
+
+[node name="DecorPropL" parent="." instance=ExtResource("9")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -8.0, 0, -1.5)
+
+[node name="BannerR" parent="." instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, -1.8)
 
 [node name="FloorMesh0" parent="." instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 0, 0)
@@ -107,6 +125,7 @@ shape = SubResource("floor_full")
 [node name="SubFloor" type="CSGBox3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.0, 0)
 size = Vector3(32, 7.2, 6)
+material = SubResource("subfloor_mat")
 
 [node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.2, 0)

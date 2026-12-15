@@ -2,6 +2,7 @@ extends Node
 
 var _music_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
+var _ambience_player: AudioStreamPlayer
 var _current_music_id: String = ""
 var _base_music_linear: float = 1.0
 var _base_sfx_linear: float = 1.0
@@ -15,11 +16,20 @@ func _ready() -> void:
 	_ensure_bus("Music", "Master")
 	_ensure_bus("MusicDuck", "Music")
 	_ensure_bus("SFX", "Master")
+	_ensure_bus("Ambience", "Master")
 
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = "MusicDuck"
 	_music_player.finished.connect(_on_music_finished)
 	add_child(_music_player)
+
+	_ambience_player = AudioStreamPlayer.new()
+	_ambience_player.bus = "Ambience"
+	_ambience_player.finished.connect(func() -> void:
+		if _ambience_player.stream != null:
+			_ambience_player.play()
+	)
+	add_child(_ambience_player)
 
 	_sfx_player = AudioStreamPlayer.new()
 	_sfx_player.bus = "SFX"
@@ -38,6 +48,7 @@ func _ensure_bus(bus_name: String, send_to: String) -> void:
 func set_music_volume(linear: float) -> void:
 	_base_music_linear = clampf(linear, 0.0, 1.0)
 	_apply_bus_volume("Music", _base_music_linear)
+	_apply_bus_volume("Ambience", _base_music_linear * 0.7)
 
 
 func set_sfx_volume(linear: float) -> void:
@@ -105,3 +116,15 @@ func play_music(id: String) -> void:
 func _on_music_finished() -> void:
 	if _current_music_id != "" and _music_player.stream != null:
 		_music_player.play()
+
+
+func play_ambience(id: String = "ambience_forest") -> void:
+	if _ambience_player.playing:
+		return
+	var path := "res://assets/audio/music/%s.wav" % id
+	if not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStream
+	if stream != null:
+		_ambience_player.stream = stream
+		_ambience_player.play()

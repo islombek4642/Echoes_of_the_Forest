@@ -19,6 +19,7 @@ var _phase: int = 1
 var _timer: float = 1.2
 var _dir: float = -1.0
 var _anim_player: AnimationPlayer = null
+var _shield_mesh: MeshInstance3D = null
 
 @onready var visual_pivot: Node3D = $VisualPivot
 @onready var aura_light: OmniLight3D = $AuraLight
@@ -42,6 +43,21 @@ func _ready() -> void:
 			visual_pivot.add_child(model)
 			_anim_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 			_play_anim("Idle_Combat")
+	if boss_id == "forest_heart":
+		_shield_mesh = MeshInstance3D.new()
+		var sp := SphereMesh.new()
+		sp.radius = 1.6
+		sp.height = 3.2
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.65, 0.3, 0.95, 0.32)
+		mat.emission_enabled = true
+		mat.emission = Color(0.65, 0.25, 0.95)
+		mat.emission_energy_multiplier = 1.6
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sp.material = mat
+		_shield_mesh.mesh = sp
+		_shield_mesh.position = Vector3(0.0, 1.3, 0.0)
+		add_child(_shield_mesh)
 	set_window(_window_open)
 	var hit_area := get_node_or_null("ContactArea") as Area3D
 	if hit_area != null:
@@ -50,6 +66,8 @@ func _ready() -> void:
 
 func set_window(open: bool) -> void:
 	_window_open = open
+	if _shield_mesh != null:
+		_shield_mesh.visible = not open
 	if aura_light != null:
 		if boss_id == "forest_heart":
 			aura_light.light_color = Color(1.0, 0.45, 0.85) if open else Color(0.35, 0.15, 0.55)

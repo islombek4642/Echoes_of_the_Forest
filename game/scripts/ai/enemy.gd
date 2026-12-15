@@ -20,6 +20,7 @@ var _dir: float = 1.0
 var _timer: float = 0.0
 var _origin: Vector3 = Vector3.ZERO
 var _anim_player: AnimationPlayer = null
+var _hp_label: Label3D = null
 
 @onready var visual_pivot: Node3D = $VisualPivot
 
@@ -45,6 +46,13 @@ func _ready() -> void:
 	var hit_area := get_node_or_null("ContactArea") as Area3D
 	if hit_area != null:
 		hit_area.body_entered.connect(_on_contact_body_entered)
+	_hp_label = Label3D.new()
+	_hp_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_hp_label.position = Vector3(0.0, 2.0, 0.0)
+	_hp_label.font_size = 24
+	_hp_label.outline_size = 6
+	_hp_label.visible = false
+	add_child(_hp_label)
 
 
 func apply_hit(kind: String) -> int:
@@ -54,6 +62,9 @@ func apply_hit(kind: String) -> int:
 	if dmg <= 0:
 		return 0
 	health = maxi(0, health - dmg)
+	if _hp_label != null:
+		_hp_label.visible = health > 0
+		_hp_label.text = "%d/%d" % [health, max_health]
 	state = EnemyBrain.next_state(state, "die" if health <= 0 else "hurt")
 	_timer = 0.25
 	_pop_visual(Vector3(1.24, 0.8, 1.24))

@@ -30,6 +30,8 @@ var _pop_tween: Tween
 @onready var slash_fx: MeshInstance3D = $AttackArea/SlashFX
 @onready var dust_fx: CPUParticles3D = $DustFX
 var _anim_player: AnimationPlayer = null
+var _anim_tree: AnimationTree = null
+var _playback: AnimationNodeStateMachinePlayback = null
 
 
 func _init() -> void:
@@ -56,6 +58,7 @@ func _ready() -> void:
 			model.name = "Model"
 			visual_pivot.add_child(model)
 			_anim_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			_setup_anim_tree(model)
 			_play_anim("Idle")
 	if slash_fx != null:
 		slash_fx.visible = false
@@ -234,8 +237,43 @@ func _update_locomotion_anim(dir: float) -> void:
 		_play_anim("Idle")
 
 
+func _setup_anim_tree(model: Node) -> void:
+	if _anim_player == null:
+		return
+	var sm := AnimationNodeStateMachine.new()
+	var states := ["Idle", "Running_A", "Jump_Start", "Jump_Idle", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "Hit_A"]
+	for s in states:
+		if _anim_player.has_animation(s):
+			var node := AnimationNodeAnimation.new()
+			node.animation = StringName(s)
+			sm.add_node(StringName(s), node)
+	for a in ["Idle", "Running_A", "Jump_Idle"]:
+		for b in ["Idle", "Running_A", "Jump_Idle", "Jump_Start", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "Hit_A"]:
+			if a != b and sm.has_node(StringName(a)) and sm.has_node(StringName(b)):
+				var tr := AnimationNodeStateMachineTransition.new()
+				tr.xfade_time = 0.14
+				sm.add_transition(StringName(a), StringName(b), tr)
+	for one_shot in ["Jump_Start", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "Hit_A"]:
+		if sm.has_node(StringName(one_shot)) and sm.has_node(&"Idle"):
+			var back := AnimationNodeStateMachineTransition.new()
+			back.xfade_time = 0.12
+			sm.add_transition(StringName(one_shot), &"Idle", back)
+	_anim_tree = AnimationTree.new()
+	_anim_tree.tree_root = sm
+	model.add_child(_anim_tree)
+	_anim_tree.anim_player = _anim_tree.get_path_to(_anim_player)
+	_anim_tree.active = true
+	_playback = _anim_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if _playback != null:
+		_playback.start(&"Idle")
+
+
 func _play_anim(anim_name: String) -> void:
-	if _anim_player != null and _anim_player.has_animation(anim_name):
+	if _playback != null:
+		var target := StringName(anim_name)
+		if _playback.get_current_node() != target:
+			_playback.travel(target)
+	elif _anim_player != null and _anim_player.has_animation(anim_name):
 		if _anim_player.current_animation != anim_name:
 			_anim_player.play(anim_name, 0.12)
 
@@ -288,6 +326,7 @@ func _perform_attack(kind: String) -> void:
 			if area.apply_hit(kind) > 0:
 				hit_any = true
 	if hit_any:
+		_spawn_hit_sparks()
 		var gs := _autoload("GameState")
 		if gs != null:
 			gs.hit_stop(0.045, 0.06)
@@ -295,6 +334,36 @@ func _perform_attack(kind: String) -> void:
 		if am != null:
 			am.play_sfx("hit")
 		_shake_camera(0.35 if kind == "special" else 0.2)
+
+
+func _spawn_hit_sparks() -> void:
+	if not is_inside_tree() or attack_area == null:
+		return
+	var sparks := CPUParticles3D.new()
+	sparks.emitting = true
+	sparks.one_shot = true
+	sparks.explosiveness = 0.95
+	sparks.amount = 14
+	sparks.lifetime = 0.28
+	sparks.direction = Vector3(_facing, 0.5, 0.0)
+	sparks.spread = 55.0
+	sparks.initial_velocity_min = 3.5
+	sparks.initial_velocity_max = 6.5
+	var smesh := SphereMesh.new()
+	smesh.radius = 0.06
+	smesh.height = 0.12
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.5, 1.0, 0.85)
+	mat.emission_enabled = true
+	mat.emission = Color(0.45, 1.0, 0.8)
+	mat.emission_energy_multiplier = 3.0
+	smesh.material = mat
+	sparks.mesh = smesh
+	sparks.global_position = attack_area.global_position
+	get_parent().add_child(sparks)
+	var tw := sparks.create_tween()
+	tw.tween_interval(0.35)
+	tw.tween_callback(sparks.queue_free)
 
 
 func _show_locked_hint() -> void:

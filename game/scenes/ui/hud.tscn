@@ -29,7 +29,7 @@ mouse_filter = 2
 
 [node name="HealthLabel" type="Label" parent="Root/TopBar/HealthPanel"]
 layout_mode = 2
-text = "Jon: 5/5"
+text = "♥♥♥♥♥"
 
 [node name="RoomLabel" type="Label" parent="Root/TopBar"]
 layout_mode = 2
@@ -50,16 +50,40 @@ layout_mode = 2
 focus_mode = 0
 text = "Pauza / Sozlamalar (Esc)"
 
-[node name="BossBar" type="ProgressBar" parent="Root"]
+[node name="QuestPanel" type="PanelContainer" parent="Root"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 70.0
+offset_right = 340.0
+offset_bottom = 108.0
+mouse_filter = 2
+
+[node name="QuestLabel" type="Label" parent="Root/QuestPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Maqsad: O‘rmon chetiga yet"
+
+[node name="BossBox" type="VBoxContainer" parent="Root"]
 visible = false
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220.0
-offset_top = 72.0
+offset_top = 66.0
 offset_right = 220.0
-offset_bottom = 92.0
+offset_bottom = 114.0
+mouse_filter = 2
+
+[node name="BossName" type="Label" parent="Root/BossBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Boss"
+horizontal_alignment = 1
+
+[node name="BossBar" type="ProgressBar" parent="Root/BossBox"]
+custom_minimum_size = Vector2(440, 18)
+layout_mode = 2
 show_percentage = false
 
 [node name="HintPanel" type="PanelContainer" parent="Root"]
