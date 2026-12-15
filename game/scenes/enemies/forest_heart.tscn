@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="1"]
+size = Vector2(24, 28)
+
+[sub_resource type="RectangleShape2D" id="2"]
+size = Vector2(28, 30)
+
+[node name="forest_heart" type="CharacterBody2D" groups=["boss", "hurtbox"]]
+script = ExtResource("1")
+boss_id = "forest_heart"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="ContactArea" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+shape = SubResource("2")
