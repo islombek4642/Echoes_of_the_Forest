@@ -26,6 +26,17 @@ func _ready() -> void:
 		var gs := get_node_or_null("/root/GameState")
 		if gs != null:
 			gs.hint_requested.connect(_on_hint_requested)
+		var player := get_tree().get_first_node_in_group("player")
+		if player != null:
+			if player.has_signal("health_changed"):
+				player.health_changed.connect(func(_h: int) -> void: _refresh())
+			if player.has_signal("abilities_changed"):
+				player.abilities_changed.connect(func(_a: Array) -> void: _refresh())
+		var boss := get_tree().get_first_node_in_group("boss")
+		if boss != null and boss.has_signal("health_changed"):
+			boss.health_changed.connect(func(_h: int, _m: int) -> void: _refresh())
+			if boss.has_signal("defeated"):
+				boss.defeated.connect(func(_id: String) -> void: _refresh())
 	if hint_panel != null:
 		hint_panel.visible = false
 	if boss_bar != null:
@@ -46,7 +57,6 @@ func _process(delta: float) -> void:
 		_hint_timer -= delta
 		if _hint_timer <= 0.0 and hint_panel != null:
 			hint_panel.visible = false
-	_refresh()
 
 
 func _refresh() -> void:
@@ -80,4 +90,5 @@ func _on_hint_requested(text: String) -> void:
 	if hint_label != null and hint_panel != null:
 		hint_label.text = text
 		hint_panel.visible = true
+		ModernTheme.pop_in(hint_panel)
 		_hint_timer = 3.5

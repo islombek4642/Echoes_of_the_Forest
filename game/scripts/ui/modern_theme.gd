@@ -53,3 +53,15 @@ static func build() -> Theme:
 	t.set_stylebox("fill", "ProgressBar", bar_fill)
 
 	return t
+
+
+static func pop_in(node: Control) -> void:
+	if node == null or not node.is_inside_tree():
+		return
+	node.pivot_offset_ratio = Vector2(0.5, 0.5)
+	node.scale = Vector2(0.92, 0.92)
+	node.modulate.a = 0.0
+	var tw := node.create_tween().set_parallel(true)
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(node, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "modulate:a", 1.0, 0.16)

@@ -1,5 +1,12 @@
 {
   "skills": {
+    "audio-design": {
+      "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
+      "computedHash": "25322f6d81b0eb243bcfe2c890252cb6fc986481ed1ff6995dfb9c0dc31ea2d6",
+      "skillPath": "skills/disciplines/audio-design/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
     "camera-systems": {
       "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
       "computedHash": "8e251db4188a58d83ac25712bd1ef84193563835c7728096f8d91b8dd00f2817",
@@ -21,6 +28,13 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
+    "game-ui-ux": {
+      "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
+      "computedHash": "f28b9259f5970cc366da9af0ec321a4eb050debc4105d2968939b43333dcd227",
+      "skillPath": "skills/disciplines/game-ui-ux/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
     "game-visuals": {
       "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
       "computedHash": "b20e36f0b1843471873bd8f64bb85989d5ba5c55001750a9fd138454216d822b",
@@ -32,6 +46,13 @@
       "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
       "computedHash": "c7294058980c2ce45fe3d81c3ef678db63765a02515a3ba53d5bb7a3788c8b39",
       "skillPath": "skills/godot/godot-3d-essentials/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-animation": {
+      "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
+      "computedHash": "cf23a75abc01f97089faf93c63f3845831293e3f7afbccfcffb64afb5bbddb53",
+      "skillPath": "skills/godot/godot-animation/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
@@ -53,6 +74,13 @@
       "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
       "computedHash": "6ac06999e1db7884597fb9cbcf1cf8409aeffe07d8cbba732dd6e22e4095310d",
       "skillPath": "skills/godot/godot-ui-control/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "level-design": {
+      "commit": "b673603e9cbb12c02bf8efe8f21881bbfeeae2e5",
+      "computedHash": "1b1b4eb134384bf6a4b11e5084e4376d17b4dc07d3315e285e3a4fdb219a0f66",
+      "skillPath": "skills/disciplines/level-design/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     }

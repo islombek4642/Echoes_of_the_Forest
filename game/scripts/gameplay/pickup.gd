@@ -9,6 +9,11 @@ var _t: float = 0.0
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	var sm := get_node_or_null("/root/SaveManager") if is_inside_tree() else null
+	if sm != null:
+		var list_key := "shards" if kind == "shard" else "lore"
+		if sm.current_save.get(list_key, []).has(pickup_id):
+			queue_free()
 
 
 func _process(delta: float) -> void:

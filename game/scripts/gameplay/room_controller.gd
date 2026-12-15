@@ -81,6 +81,29 @@ func _setup_environment() -> void:
 	we.environment = env
 	add_child(we)
 
+	var motes := CPUParticles3D.new()
+	motes.name = "AmbientMotes"
+	motes.amount = 24
+	motes.lifetime = 4.0
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(12.0, 3.5, 2.5)
+	motes.position = Vector3(0.0, 2.5, -0.5)
+	motes.gravity = Vector3(0.0, 0.15, 0.0)
+	motes.initial_velocity_min = 0.1
+	motes.initial_velocity_max = 0.4
+	var smesh := SphereMesh.new()
+	smesh.radius = 0.04
+	smesh.height = 0.08
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.85, 1.0, 0.75, 0.75)
+	mat.emission_enabled = true
+	mat.emission = env.fog_light_color * 1.8
+	mat.emission_energy_multiplier = 2.0
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smesh.material = mat
+	motes.mesh = smesh
+	add_child(motes)
+
 
 func _play_biome_music() -> void:
 	var am := get_node_or_null("/root/AudioManager")

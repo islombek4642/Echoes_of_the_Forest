@@ -36,6 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open_pause() -> void:
 	visible = true
+	ModernTheme.pop_in(self)
 	if resume_btn != null:
 		resume_btn.grab_focus()
 	var gs := get_node_or_null("/root/GameState")

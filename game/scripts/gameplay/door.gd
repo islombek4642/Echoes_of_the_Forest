@@ -10,16 +10,26 @@ func _ready() -> void:
 	var lbl := get_node_or_null("Label3D") as Label3D
 	if lbl != null:
 		lbl.text = "E — Sharq →" if direction == "east" else "← G‘arb — E"
+		lbl.scale = Vector3.ZERO
 
 
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):
 		_player_inside = true
+		_tween_label(Vector3.ONE)
 
 
 func _on_body_exited(body: Node) -> void:
 	if body.is_in_group("player"):
 		_player_inside = false
+		_tween_label(Vector3.ZERO)
+
+
+func _tween_label(target_scale: Vector3) -> void:
+	var lbl := get_node_or_null("Label3D") as Label3D
+	if lbl != null and is_inside_tree():
+		var tw := create_tween()
+		tw.tween_property(lbl, "scale", target_scale, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _unhandled_input(event: InputEvent) -> void:

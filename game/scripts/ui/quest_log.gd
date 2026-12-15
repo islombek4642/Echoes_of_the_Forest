@@ -18,6 +18,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		visible = not visible
 		if visible:
 			refresh()
+			ModernTheme.pop_in(self)
 		get_viewport().set_input_as_handled()
 
 

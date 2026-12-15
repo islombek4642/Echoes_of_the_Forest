@@ -31,6 +31,7 @@ func open_entry(entry_id: String) -> void:
 		btn.pressed.connect(_on_choice_pressed.bind(cid))
 		choices_box.add_child(btn)
 	visible = true
+	ModernTheme.pop_in(self)
 	var gs := get_node_or_null("/root/GameState") if is_inside_tree() else null
 	if gs != null:
 		gs.set_mode("dialogue")

@@ -56,10 +56,34 @@ func apply_hit(kind: String) -> int:
 	health = maxi(0, health - dmg)
 	state = EnemyBrain.next_state(state, "die" if health <= 0 else "hurt")
 	_timer = 0.25
-	_play_anim("Hit_A")
+	_pop_visual(Vector3(1.24, 0.8, 1.24))
 	if state == "dead":
-		queue_free()
+		_play_anim("Death_A")
+		set_physics_process(false)
+		var col := get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if col != null:
+			col.set_deferred("disabled", true)
+		var hit_area := get_node_or_null("ContactArea") as Area3D
+		if hit_area != null:
+			hit_area.set_deferred("monitoring", false)
+		if is_inside_tree():
+			var tw := create_tween()
+			tw.tween_interval(0.55)
+			tw.tween_callback(queue_free)
+		else:
+			queue_free()
+	else:
+		_play_anim("Hit_A")
 	return dmg
+
+
+func _pop_visual(squash: Vector3) -> void:
+	if visual_pivot == null or not is_inside_tree():
+		return
+	var base := Vector3(1.2, 1.2, 1.2) if enemy_id == "qoriqchi" else Vector3.ONE
+	visual_pivot.scale = base * squash
+	var tw := create_tween()
+	tw.tween_property(visual_pivot, "scale", base, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _physics_process(delta: float) -> void:
@@ -106,7 +130,8 @@ func _physics_process(delta: float) -> void:
 				global_position.x = lerpf(global_position.x, player.global_position.x, 0.08)
 
 	if visual_pivot != null:
-		visual_pivot.rotation.y = PI * 0.5 if _dir > 0.0 else -PI * 0.5
+		var target_yaw := PI * 0.5 if _dir > 0.0 else -PI * 0.5
+		visual_pivot.rotation.y = lerp_angle(visual_pivot.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))
 	if state == "patrol":
 		_play_anim("Walking_A" if absf(velocity.x) > 0.1 else "Idle")
 	move_and_slide()

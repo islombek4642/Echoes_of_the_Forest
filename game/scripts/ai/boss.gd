@@ -65,10 +65,20 @@ func apply_hit(kind: String) -> int:
 	health = maxi(0, health - dmg)
 	_phase = BossBrain.phase(health, max_health)
 	health_changed.emit(health, max_health)
+	_pop_visual(Vector3(1.18, 0.85, 1.18))
 	_play_anim("Hit_A")
 	if health <= 0:
 		_on_boss_defeated()
 	return dmg
+
+
+func _pop_visual(squash: Vector3) -> void:
+	if visual_pivot == null or not is_inside_tree():
+		return
+	var base := Vector3(1.65, 1.65, 1.65)
+	visual_pivot.scale = base * squash
+	var tw := create_tween()
+	tw.tween_property(visual_pivot, "scale", base, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _physics_process(delta: float) -> void:
@@ -104,7 +114,8 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 
 	if visual_pivot != null:
-		visual_pivot.rotation.y = PI * 0.5 if _dir > 0.0 else -PI * 0.5
+		var target_yaw := PI * 0.5 if _dir > 0.0 else -PI * 0.5
+		visual_pivot.rotation.y = lerp_angle(visual_pivot.rotation.y, target_yaw, 1.0 - exp(-10.0 * delta))
 
 
 func _play_anim(anim_name: String) -> void:

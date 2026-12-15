@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/player.gd" id="1"]
 
@@ -19,6 +19,10 @@ transparency = 1
 [sub_resource type="BoxMesh" id="4"]
 material = SubResource("3")
 size = Vector3(1.2, 0.18, 0.6)
+
+[sub_resource type="SphereMesh" id="5"]
+radius = 0.08
+height = 0.16
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 axis_lock_linear_z = true
@@ -45,3 +49,18 @@ shape = SubResource("2")
 [node name="SlashFX" type="MeshInstance3D" parent="AttackArea"]
 visible = false
 mesh = SubResource("4")
+
+[node name="DustFX" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 10
+lifetime = 0.35
+one_shot = true
+explosiveness = 0.85
+mesh = SubResource("5")
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 1.2
+initial_velocity_max = 2.6
+gravity = Vector3(0, -4, 0)
+scale_amount_min = 0.6
+scale_amount_max = 1.2

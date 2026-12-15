@@ -6,6 +6,8 @@ signal abilities_changed(new_abilities: Array)
 const UNIT_SCALE := 20.0
 const JUMP_VELOCITY := 11.5
 const WALL_CLIMB_SPEED := 5.5
+const GROUND_ACCEL := 44.0
+const GROUND_DECEL := 38.0
 
 var _health: int = SaveRules.MAX_HEALTH
 var _abilities: Array = []
@@ -19,10 +21,14 @@ var _attack_cooldown: float = 0.0
 var _special_cooldown: float = 0.0
 var _facing: int = 1
 var _anim_lock: float = 0.0
+var _was_on_floor: bool = true
+var _step_timer: float = 0.0
+var _pop_tween: Tween
 
 @onready var attack_area: Area3D = $AttackArea
 @onready var visual_pivot: Node3D = $VisualPivot
 @onready var slash_fx: MeshInstance3D = $AttackArea/SlashFX
+@onready var dust_fx: CPUParticles3D = $DustFX
 var _anim_player: AnimationPlayer = null
 
 
@@ -70,6 +76,10 @@ func grant_ability(id: String) -> void:
 		if sm != null:
 			sm.current_save["abilities"] = _abilities.duplicate()
 		abilities_changed.emit(_abilities)
+		var am := _autoload("AudioManager")
+		if am != null:
+			am.play_sfx("unlock", 0.02)
+		_pop_visual(Vector3(1.22, 1.22, 1.22))
 
 
 func take_damage(amount: int) -> void:
@@ -85,6 +95,9 @@ func take_damage(amount: int) -> void:
 		var am := _autoload("AudioManager")
 		if am != null:
 			am.play_sfx("hit")
+		var gs := _autoload("GameState")
+		if gs != null:
+			gs.hit_stop(0.05, 0.06)
 		_shake_camera(0.45)
 		_play_anim("Hit_A")
 		_anim_lock = 0.22
@@ -101,6 +114,11 @@ func begin_dash() -> void:
 	_iframes_left = maxf(_iframes_left, MoveRules.DASH_DURATION)
 	_play_anim("Dodge_Forward")
 	_anim_lock = MoveRules.DASH_DURATION
+	_pop_visual(Vector3(1.28, 0.82, 1.0))
+	_emit_dust()
+	var am := _autoload("AudioManager")
+	if am != null:
+		am.play_sfx("dash")
 
 
 func _physics_process(delta: float) -> void:
@@ -111,7 +129,19 @@ func _physics_process(delta: float) -> void:
 	_buffer_left = maxf(0.0, _buffer_left - delta)
 	_anim_lock = maxf(0.0, _anim_lock - delta)
 
-	if is_on_floor():
+	var on_floor := is_on_floor()
+	if on_floor and not _was_on_floor:
+		_pop_visual(Vector3(1.18, 0.82, 1.18))
+		_emit_dust()
+		if _anim_lock <= 0.0:
+			_play_anim("Jump_Land")
+			_anim_lock = 0.1
+		var am_land := _autoload("AudioManager")
+		if am_land != null:
+			am_land.play_sfx("step", 0.12)
+	_was_on_floor = on_floor
+
+	if on_floor:
 		_coyote_left = MoveRules.COYOTE_TIME
 		_air_jumps_used = 0
 	else:
@@ -128,7 +158,7 @@ func _physics_process(delta: float) -> void:
 
 	if visual_pivot != null:
 		var target_yaw := PI * 0.5 if _facing > 0 else -PI * 0.5
-		visual_pivot.rotation.y = lerp_angle(visual_pivot.rotation.y, target_yaw, clampf(16.0 * delta, 0.0, 1.0))
+		visual_pivot.rotation.y = lerp_angle(visual_pivot.rotation.y, target_yaw, 1.0 - exp(-16.0 * delta))
 
 	if Input.is_action_just_pressed("dash"):
 		if _abilities.has("dash"):
@@ -156,20 +186,38 @@ func _physics_process(delta: float) -> void:
 		var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 24.0))
 		if MoveRules.wall_climb_allowed(_abilities.has("wall_climb"), is_on_wall()) and Input.is_action_pressed("move_up"):
 			velocity.y = WALL_CLIMB_SPEED
-		elif not is_on_floor():
+		elif not on_floor:
 			velocity.y -= gravity * delta
-		velocity.x = dir * (MoveRules.WALK_SPEED / UNIT_SCALE)
+			if Input.is_action_just_released("jump") and velocity.y > 2.5:
+				velocity.y *= 0.55
 
-		if MoveRules.jump_allowed(is_on_floor(), _coyote_left, _buffer_left, _air_jumps_used, _abilities.has("double_jump")):
-			if not is_on_floor() and _coyote_left <= 0.0:
+		var target_vx := dir * (MoveRules.WALK_SPEED / UNIT_SCALE)
+		var rate := GROUND_ACCEL if absf(dir) > 0.05 else GROUND_DECEL
+		velocity.x = move_toward(velocity.x, target_vx, rate * delta)
+
+		if MoveRules.jump_allowed(on_floor, _coyote_left, _buffer_left, _air_jumps_used, _abilities.has("double_jump")):
+			if not on_floor and _coyote_left <= 0.0:
 				_air_jumps_used += 1
 			velocity.y = JUMP_VELOCITY
 			_buffer_left = 0.0
 			_coyote_left = 0.0
-			_pop_visual(Vector3(0.85, 1.2, 0.85))
+			_pop_visual(Vector3(0.84, 1.22, 0.84))
+			_emit_dust()
+			_play_anim("Jump_Start")
+			_anim_lock = 0.14
 			var am := _autoload("AudioManager")
 			if am != null:
 				am.play_sfx("jump")
+
+	if on_floor and absf(velocity.x) > 1.5:
+		_step_timer -= delta
+		if _step_timer <= 0.0:
+			_step_timer = 0.28
+			var am_step := _autoload("AudioManager")
+			if am_step != null:
+				am_step.play_sfx("step", 0.14)
+	else:
+		_step_timer = 0.05
 
 	move_and_slide()
 	_update_locomotion_anim(dir)
@@ -189,15 +237,23 @@ func _update_locomotion_anim(dir: float) -> void:
 func _play_anim(anim_name: String) -> void:
 	if _anim_player != null and _anim_player.has_animation(anim_name):
 		if _anim_player.current_animation != anim_name:
-			_anim_player.play(anim_name, 0.1)
+			_anim_player.play(anim_name, 0.12)
 
 
 func _pop_visual(squash: Vector3) -> void:
-	if visual_pivot == null:
+	if visual_pivot == null or not is_inside_tree():
 		return
+	if _pop_tween and _pop_tween.is_valid():
+		_pop_tween.kill()
 	visual_pivot.scale = squash
-	var tw := create_tween()
-	tw.tween_property(visual_pivot, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_pop_tween = create_tween()
+	_pop_tween.tween_property(visual_pivot, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _emit_dust() -> void:
+	if dust_fx != null:
+		dust_fx.restart()
+		dust_fx.emitting = true
 
 
 func _shake_camera(amount: float) -> void:
@@ -210,11 +266,12 @@ func _shake_camera(amount: float) -> void:
 
 func _perform_attack(kind: String) -> void:
 	_play_anim("2H_Melee_Attack_Spin" if kind == "special" else "1H_Melee_Attack_Slice_Diagonal")
-	_anim_lock = 0.28
-	if slash_fx != null:
+	_anim_lock = 0.26
+	if slash_fx != null and is_inside_tree():
 		slash_fx.visible = true
+		slash_fx.scale = Vector3(0.4, 1.0, 1.0)
 		var tw := create_tween()
-		tw.tween_interval(0.14)
+		tw.tween_property(slash_fx, "scale", Vector3(1.25, 1.0, 1.0), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_callback(func() -> void:
 			if is_instance_valid(slash_fx):
 				slash_fx.visible = false
@@ -231,7 +288,13 @@ func _perform_attack(kind: String) -> void:
 			if area.apply_hit(kind) > 0:
 				hit_any = true
 	if hit_any:
-		_shake_camera(0.32 if kind == "special" else 0.18)
+		var gs := _autoload("GameState")
+		if gs != null:
+			gs.hit_stop(0.045, 0.06)
+		var am := _autoload("AudioManager")
+		if am != null:
+			am.play_sfx("hit")
+		_shake_camera(0.35 if kind == "special" else 0.2)
 
 
 func _show_locked_hint() -> void:
