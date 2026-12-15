@@ -19,6 +19,7 @@ var _dash_left: float = 0.0
 var _dash_cooldown: float = 0.0
 var _attack_cooldown: float = 0.0
 var _special_cooldown: float = 0.0
+var _shoot_cooldown: float = 0.0
 var _facing: int = 1
 var _anim_lock: float = 0.0
 var _was_on_floor: bool = true
@@ -129,6 +130,7 @@ func _physics_process(delta: float) -> void:
 	_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	_special_cooldown = maxf(0.0, _special_cooldown - delta)
+	_shoot_cooldown = maxf(0.0, _shoot_cooldown - delta)
 	_buffer_left = maxf(0.0, _buffer_left - delta)
 	_anim_lock = maxf(0.0, _anim_lock - delta)
 
@@ -172,6 +174,10 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("attack") and _attack_cooldown <= 0.0:
 		_attack_cooldown = MoveRules.ATTACK_COOLDOWN
 		_perform_attack("normal")
+
+	if InputMap.has_action("shoot") and Input.is_action_just_pressed("shoot") and _shoot_cooldown <= 0.0:
+		_shoot_cooldown = 0.45
+		_fire_crossbow()
 
 	if Input.is_action_just_pressed("special"):
 		if _abilities.has("special_attack"):
@@ -241,19 +247,19 @@ func _setup_anim_tree(model: Node) -> void:
 	if _anim_player == null:
 		return
 	var sm := AnimationNodeStateMachine.new()
-	var states := ["Idle", "Running_A", "Jump_Start", "Jump_Idle", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "Hit_A"]
+	var states := ["Idle", "Running_A", "Jump_Start", "Jump_Idle", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "1H_Ranged_Shoot", "Hit_A"]
 	for s in states:
 		if _anim_player.has_animation(s):
 			var node := AnimationNodeAnimation.new()
 			node.animation = StringName(s)
 			sm.add_node(StringName(s), node)
 	for a in ["Idle", "Running_A", "Jump_Idle"]:
-		for b in ["Idle", "Running_A", "Jump_Idle", "Jump_Start", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "Hit_A"]:
+		for b in ["Idle", "Running_A", "Jump_Idle", "Jump_Start", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "1H_Ranged_Shoot", "Hit_A"]:
 			if a != b and sm.has_node(StringName(a)) and sm.has_node(StringName(b)):
 				var tr := AnimationNodeStateMachineTransition.new()
 				tr.xfade_time = 0.14
 				sm.add_transition(StringName(a), StringName(b), tr)
-	for one_shot in ["Jump_Start", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "Hit_A"]:
+	for one_shot in ["Jump_Start", "Jump_Land", "Dodge_Forward", "1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Spin", "1H_Ranged_Shoot", "Hit_A"]:
 		if sm.has_node(StringName(one_shot)) and sm.has_node(&"Idle"):
 			var back := AnimationNodeStateMachineTransition.new()
 			back.xfade_time = 0.12
@@ -336,9 +342,10 @@ func _perform_attack(kind: String) -> void:
 		_shake_camera(0.35 if kind == "special" else 0.2)
 
 
-func _spawn_hit_sparks() -> void:
+func _spawn_hit_sparks(at_pos: Vector3 = Vector3.INF) -> void:
 	if not is_inside_tree() or attack_area == null:
 		return
+	var pos := at_pos if at_pos != Vector3.INF else attack_area.global_position
 	var sparks := CPUParticles3D.new()
 	sparks.emitting = true
 	sparks.one_shot = true
@@ -359,11 +366,57 @@ func _spawn_hit_sparks() -> void:
 	mat.emission_energy_multiplier = 3.0
 	smesh.material = mat
 	sparks.mesh = smesh
-	sparks.global_position = attack_area.global_position
 	get_parent().add_child(sparks)
+	sparks.global_position = pos
 	var tw := sparks.create_tween()
 	tw.tween_interval(0.35)
 	tw.tween_callback(sparks.queue_free)
+
+
+func _fire_crossbow() -> void:
+	if not is_inside_tree():
+		return
+	_play_anim("1H_Ranged_Shoot")
+	_anim_lock = 0.22
+	var am := _autoload("AudioManager")
+	if am != null:
+		am.play_sfx("dash", 0.1)
+	var bolt := Area3D.new()
+	var col := CollisionShape3D.new()
+	var bshape := BoxShape3D.new()
+	bshape.size = Vector3(0.7, 0.25, 0.4)
+	col.shape = bshape
+	bolt.add_child(col)
+	var mesh_inst := MeshInstance3D.new()
+	var bmesh := BoxMesh.new()
+	bmesh.size = Vector3(0.65, 0.1, 0.1)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.95, 0.85, 0.35)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.8, 0.25)
+	mat.emission_energy_multiplier = 2.6
+	bmesh.material = mat
+	mesh_inst.mesh = bmesh
+	bolt.add_child(mesh_inst)
+
+	var dir_x := float(_facing)
+	var start_pos := global_position + Vector3(dir_x * 0.9, 0.95, 0.0)
+	get_parent().add_child(bolt)
+	bolt.global_position = start_pos
+	bolt.body_entered.connect(func(b: Node) -> void:
+		if b == self:
+			return
+		if b.is_in_group("hurtbox") and b.has_method("apply_hit"):
+			if b.apply_hit("normal") > 0:
+				_spawn_hit_sparks(bolt.global_position)
+				_shake_camera(0.18)
+			bolt.queue_free()
+		elif b is StaticBody3D:
+			bolt.queue_free()
+	)
+	var tw := bolt.create_tween()
+	tw.tween_property(bolt, "position:x", bolt.position.x + dir_x * 16.0, 0.9)
+	tw.tween_callback(bolt.queue_free)
 
 
 func _show_locked_hint() -> void:

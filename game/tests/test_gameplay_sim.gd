@@ -13,3 +13,7 @@ func run(runner: TestRunner) -> void:
 
 	var cam_src := (load("res://scripts/gameplay/camera_rig_3d.gd") as GDScript).source_code
 	runner.check(cam_src.contains("exp(-follow_speed"), "CameraRig3D uses frame-rate-independent exponential smoothing")
+
+	var player_src := (load("res://scripts/gameplay/player.gd") as GDScript).source_code
+	runner.check(player_src.contains("_fire_crossbow"), "Player supports crossbow ranged attack")
+	runner.check(InputMap.has_action("shoot"), "InputMap has shoot action for crossbow")
