@@ -100,40 +100,56 @@ func _physics_process(delta: float) -> void:
 		state = EnemyBrain.next_state(state, "recover")
 
 	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if state == "patrol" and player != null and global_position.distance_to(player.global_position) < 6.0:
+	var dist := global_position.distance_to(player.global_position) if player != null else 999.0
+	if state == "patrol" and player != null and dist < 7.0:
 		state = EnemyBrain.next_state(state, "see")
-		_timer = 0.35
+		_timer = 0.3
+		_play_anim("Taunt")
+		_dir = signf(player.global_position.x - global_position.x)
+		if _dir == 0.0:
+			_dir = -1.0
+
+	if (state == "alert" or state == "attack") and player != null:
+		var to_player := signf(player.global_position.x - global_position.x)
+		if to_player != 0.0:
+			_dir = to_player
 
 	match enemy_id:
 		"qovoq", "qoriqchi":
-			velocity.x = _dir * 2.2
-			if absf(global_position.x - _origin.x) > 2.4:
-				_dir *= -1.0
+			if state == "alert":
+				velocity.x = 0.0
+			elif state == "attack":
+				velocity.x = _dir * (3.6 if enemy_id == "qovoq" else 3.0)
+			else:
+				velocity.x = _dir * 2.0
+				if absf(global_position.x - _origin.x) > 2.4:
+					_dir *= -1.0
 		"ninachi":
-			velocity.x = _dir * 2.6
+			velocity.x = _dir * (3.8 if state == "attack" else 2.6)
 			velocity.y = -3.0 if state == "attack" else sin(Time.get_ticks_msec() * 0.004) * 1.2
 		"ildiz_tish":
 			velocity.y = 2.0 if state == "attack" else 0.0
 		"spor":
 			velocity = Vector3.ZERO
 			if state == "attack" and _timer > 0.45 and player != null:
-				_spawn_spit(signf(player.global_position.x - global_position.x))
+				_spawn_spit(_dir)
 		"shoxchi":
-			velocity.x = (_dir * 5.2) if state == "attack" else (_dir * 1.6)
-			if absf(global_position.x - _origin.x) > 3.0:
+			velocity.x = (_dir * 5.6) if state == "attack" else (_dir * 1.8)
+			if state == "patrol" and absf(global_position.x - _origin.x) > 3.0:
 				_dir *= -1.0
 		"barg":
-			velocity.x = _dir * 2.4
+			velocity.x = _dir * 2.6
 			velocity.y = sin(Time.get_ticks_msec() * 0.005) * 1.8
 		"aks_soya":
 			if state == "attack" and player != null:
-				global_position.x = lerpf(global_position.x, player.global_position.x, 0.08)
+				global_position.x = lerpf(global_position.x, player.global_position.x, 0.1)
 
 	if visual_pivot != null:
 		var target_yaw := PI * 0.5 if _dir > 0.0 else -PI * 0.5
 		visual_pivot.rotation.y = lerp_angle(visual_pivot.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))
-	if state == "patrol":
-		_play_anim("Walking_A" if absf(velocity.x) > 0.1 else "Idle")
+	if state == "patrol" or state == "attack":
+		if enemy_id != "spor":
+			_play_anim("Running_A" if state == "attack" else ("Walking_A" if absf(velocity.x) > 0.1 else "Idle"))
 	move_and_slide()
 
 
