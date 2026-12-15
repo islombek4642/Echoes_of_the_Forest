@@ -8,6 +8,7 @@ extends Control
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	theme = ModernTheme.build()
 	visible = false
 	resume_btn.pressed.connect(_on_resume)
 	reload_btn.pressed.connect(_on_to_save_point)

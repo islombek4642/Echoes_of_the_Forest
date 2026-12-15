@@ -1,10 +1,11 @@
-extends CharacterBody2D
+extends CharacterBody3D
 
 signal health_changed(new_health: int)
 signal abilities_changed(new_abilities: Array)
 
-const JUMP_VELOCITY := -280.0
-const WALL_CLIMB_SPEED := 90.0
+const UNIT_SCALE := 20.0
+const JUMP_VELOCITY := 11.5
+const WALL_CLIMB_SPEED := 5.5
 
 var _health: int = SaveRules.MAX_HEALTH
 var _abilities: Array = []
@@ -17,9 +18,12 @@ var _dash_cooldown: float = 0.0
 var _attack_cooldown: float = 0.0
 var _special_cooldown: float = 0.0
 var _facing: int = 1
+var _anim_lock: float = 0.0
 
-@onready var attack_area: Area2D = $AttackArea
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var attack_area: Area3D = $AttackArea
+@onready var visual_pivot: Node3D = $VisualPivot
+@onready var slash_fx: MeshInstance3D = $AttackArea/SlashFX
+var _anim_player: AnimationPlayer = null
 
 
 func _init() -> void:
@@ -33,12 +37,22 @@ func _autoload(autoload_name: String) -> Node:
 
 
 func _ready() -> void:
+	axis_lock_linear_z = true
 	var sm := _autoload("SaveManager")
 	if sm != null:
 		_health = int(sm.current_save.get("health", SaveRules.MAX_HEALTH))
 		_abilities = sm.current_save.get("abilities", []).duplicate()
-	if sprite != null and ResourceLoader.exists("res://assets/sprites/player.png"):
-		sprite.texture = load("res://assets/sprites/player.png")
+
+	if visual_pivot != null:
+		var model_scene: PackedScene = load("res://assets/models/characters/Rogue_Hooded.glb")
+		if model_scene != null:
+			var model := model_scene.instantiate()
+			model.name = "Model"
+			visual_pivot.add_child(model)
+			_anim_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			_play_anim("Idle")
+	if slash_fx != null:
+		slash_fx.visible = false
 
 
 func health() -> int:
@@ -71,7 +85,10 @@ func take_damage(amount: int) -> void:
 		var am := _autoload("AudioManager")
 		if am != null:
 			am.play_sfx("hit")
-		velocity.x = -_facing * 80.0
+		_shake_camera(0.45)
+		_play_anim("Hit_A")
+		_anim_lock = 0.22
+		velocity.x = -_facing * 4.5
 		if _health <= 0:
 			_on_player_death()
 
@@ -82,6 +99,8 @@ func begin_dash() -> void:
 	_dash_left = MoveRules.DASH_DURATION
 	_dash_cooldown = MoveRules.DASH_COOLDOWN
 	_iframes_left = maxf(_iframes_left, MoveRules.DASH_DURATION)
+	_play_anim("Dodge_Forward")
+	_anim_lock = MoveRules.DASH_DURATION
 
 
 func _physics_process(delta: float) -> void:
@@ -90,6 +109,7 @@ func _physics_process(delta: float) -> void:
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	_special_cooldown = maxf(0.0, _special_cooldown - delta)
 	_buffer_left = maxf(0.0, _buffer_left - delta)
+	_anim_lock = maxf(0.0, _anim_lock - delta)
 
 	if is_on_floor():
 		_coyote_left = MoveRules.COYOTE_TIME
@@ -103,10 +123,12 @@ func _physics_process(delta: float) -> void:
 	var dir := Input.get_axis("move_left", "move_right")
 	if dir != 0.0:
 		_facing = 1 if dir > 0.0 else -1
-		if sprite != null:
-			sprite.flip_h = _facing < 0
 		if attack_area != null:
-			attack_area.position.x = _facing * 14.0
+			attack_area.position.x = _facing * 1.15
+
+	if visual_pivot != null:
+		var target_yaw := PI * 0.5 if _facing > 0 else -PI * 0.5
+		visual_pivot.rotation.y = lerp_angle(visual_pivot.rotation.y, target_yaw, clampf(16.0 * delta, 0.0, 1.0))
 
 	if Input.is_action_just_pressed("dash"):
 		if _abilities.has("dash"):
@@ -128,15 +150,15 @@ func _physics_process(delta: float) -> void:
 
 	if _dash_left > 0.0:
 		_dash_left = maxf(0.0, _dash_left - delta)
-		velocity.x = _facing * (MoveRules.DASH_DISTANCE / MoveRules.DASH_DURATION)
+		velocity.x = _facing * ((MoveRules.DASH_DISTANCE / MoveRules.DASH_DURATION) / UNIT_SCALE)
 		velocity.y = 0.0
 	else:
-		var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
+		var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 24.0))
 		if MoveRules.wall_climb_allowed(_abilities.has("wall_climb"), is_on_wall()) and Input.is_action_pressed("move_up"):
-			velocity.y = -WALL_CLIMB_SPEED
+			velocity.y = WALL_CLIMB_SPEED
 		elif not is_on_floor():
-			velocity.y += gravity * delta
-		velocity.x = dir * MoveRules.WALK_SPEED
+			velocity.y -= gravity * delta
+		velocity.x = dir * (MoveRules.WALK_SPEED / UNIT_SCALE)
 
 		if MoveRules.jump_allowed(is_on_floor(), _coyote_left, _buffer_left, _air_jumps_used, _abilities.has("double_jump")):
 			if not is_on_floor() and _coyote_left <= 0.0:
@@ -144,22 +166,72 @@ func _physics_process(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 			_buffer_left = 0.0
 			_coyote_left = 0.0
+			_pop_visual(Vector3(0.85, 1.2, 0.85))
 			var am := _autoload("AudioManager")
 			if am != null:
 				am.play_sfx("jump")
 
 	move_and_slide()
+	_update_locomotion_anim(dir)
+
+
+func _update_locomotion_anim(dir: float) -> void:
+	if _anim_lock > 0.0:
+		return
+	if not is_on_floor():
+		_play_anim("Jump_Idle")
+	elif absf(dir) > 0.1:
+		_play_anim("Running_A")
+	else:
+		_play_anim("Idle")
+
+
+func _play_anim(anim_name: String) -> void:
+	if _anim_player != null and _anim_player.has_animation(anim_name):
+		if _anim_player.current_animation != anim_name:
+			_anim_player.play(anim_name, 0.1)
+
+
+func _pop_visual(squash: Vector3) -> void:
+	if visual_pivot == null:
+		return
+	visual_pivot.scale = squash
+	var tw := create_tween()
+	tw.tween_property(visual_pivot, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _shake_camera(amount: float) -> void:
+	if not is_inside_tree():
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and cam.has_method("add_trauma"):
+		cam.add_trauma(amount)
 
 
 func _perform_attack(kind: String) -> void:
+	_play_anim("2H_Melee_Attack_Spin" if kind == "special" else "1H_Melee_Attack_Slice_Diagonal")
+	_anim_lock = 0.28
+	if slash_fx != null:
+		slash_fx.visible = true
+		var tw := create_tween()
+		tw.tween_interval(0.14)
+		tw.tween_callback(func() -> void:
+			if is_instance_valid(slash_fx):
+				slash_fx.visible = false
+		)
 	if attack_area == null:
 		return
+	var hit_any := false
 	for body in attack_area.get_overlapping_bodies():
 		if body.is_in_group("hurtbox") and body.has_method("apply_hit"):
-			body.apply_hit(kind)
+			if body.apply_hit(kind) > 0:
+				hit_any = true
 	for area in attack_area.get_overlapping_areas():
 		if area.is_in_group("hurtbox") and area.has_method("apply_hit"):
-			area.apply_hit(kind)
+			if area.apply_hit(kind) > 0:
+				hit_any = true
+	if hit_any:
+		_shake_camera(0.32 if kind == "special" else 0.18)
 
 
 func _show_locked_hint() -> void:

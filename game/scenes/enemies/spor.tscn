@@ -2,22 +2,26 @@
 
 [ext_resource type="Script" path="res://scripts/ai/enemy.gd" id="1"]
 
-[sub_resource type="RectangleShape2D" id="1"]
-size = Vector2(14, 14)
+[sub_resource type="CapsuleShape3D" id="1"]
+radius = 0.35
+height = 1.4
 
-[sub_resource type="RectangleShape2D" id="2"]
-size = Vector2(16, 16)
+[sub_resource type="BoxShape3D" id="2"]
+size = Vector3(1.0, 1.5, 1.0)
 
-[node name="spor" type="CharacterBody2D" groups=["hurtbox"]]
+[node name="spor" type="CharacterBody3D" groups=["hurtbox"]]
+axis_lock_linear_z = true
 script = ExtResource("1")
 enemy_id = "spor"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("1")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="VisualPivot" type="Node3D" parent="."]
 
-[node name="ContactArea" type="Area2D" parent="."]
+[node name="ContactArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ContactArea"]
 shape = SubResource("2")

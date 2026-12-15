@@ -1,15 +1,27 @@
-extends CharacterBody2D
+extends CharacterBody3D
 
 @export var enemy_id: String = "qovoq"
 @export var max_health: int = 3
+
+const MODEL_MAP := {
+	"qovoq": "res://assets/models/enemies/Skeleton_Minion.glb",
+	"ninachi": "res://assets/models/enemies/Skeleton_Rogue.glb",
+	"ildiz_tish": "res://assets/models/enemies/Skeleton_Minion.glb",
+	"spor": "res://assets/models/enemies/Skeleton_Mage.glb",
+	"shoxchi": "res://assets/models/enemies/Skeleton_Warrior.glb",
+	"barg": "res://assets/models/enemies/Skeleton_Rogue.glb",
+	"qoriqchi": "res://assets/models/enemies/Skeleton_Warrior.glb",
+	"aks_soya": "res://assets/models/enemies/Skeleton_Mage.glb",
+}
 
 var health: int = 3
 var state: String = "patrol"
 var _dir: float = 1.0
 var _timer: float = 0.0
-var _origin: Vector2 = Vector2.ZERO
+var _origin: Vector3 = Vector3.ZERO
+var _anim_player: AnimationPlayer = null
 
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var visual_pivot: Node3D = $VisualPivot
 
 
 func _init() -> void:
@@ -17,12 +29,20 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	axis_lock_linear_z = true
 	health = max_health
 	_origin = global_position
-	var tex_path := "res://assets/sprites/%s.png" % enemy_id
-	if sprite != null and ResourceLoader.exists(tex_path):
-		sprite.texture = load(tex_path)
-	var hit_area := get_node_or_null("ContactArea") as Area2D
+	var model_path: String = str(MODEL_MAP.get(enemy_id, "res://assets/models/enemies/Skeleton_Minion.glb"))
+	if visual_pivot != null and ResourceLoader.exists(model_path):
+		var packed: PackedScene = load(model_path)
+		if packed != null:
+			var model := packed.instantiate()
+			visual_pivot.add_child(model)
+			_anim_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			_play_anim("Idle")
+	if enemy_id == "qoriqchi" and visual_pivot != null:
+		visual_pivot.scale = Vector3(1.2, 1.2, 1.2)
+	var hit_area := get_node_or_null("ContactArea") as Area3D
 	if hit_area != null:
 		hit_area.body_entered.connect(_on_contact_body_entered)
 
@@ -35,7 +55,8 @@ func apply_hit(kind: String) -> int:
 		return 0
 	health = maxi(0, health - dmg)
 	state = EnemyBrain.next_state(state, "die" if health <= 0 else "hurt")
-	_timer = 0.2
+	_timer = 0.25
+	_play_anim("Hit_A")
 	if state == "dead":
 		queue_free()
 	return dmg
@@ -49,59 +70,75 @@ func _physics_process(delta: float) -> void:
 		state = EnemyBrain.next_state(state, "recover")
 	elif state == "alert" and _timer <= 0.0:
 		state = EnemyBrain.next_state(state, "windup_done")
-		_timer = 0.45
+		_timer = 0.5
+		_play_anim("Spellcast_Shoot" if enemy_id == "spor" else "1H_Melee_Attack_Chop")
 	elif state == "attack" and _timer <= 0.0:
 		state = EnemyBrain.next_state(state, "recover")
 
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if state == "patrol" and player != null and global_position.distance_to(player.global_position) < 96.0:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if state == "patrol" and player != null and global_position.distance_to(player.global_position) < 6.0:
 		state = EnemyBrain.next_state(state, "see")
 		_timer = 0.35
 
 	match enemy_id:
 		"qovoq", "qoriqchi":
-			velocity.x = _dir * 35.0
-			if absf(global_position.x - _origin.x) > 36.0:
+			velocity.x = _dir * 2.2
+			if absf(global_position.x - _origin.x) > 2.4:
 				_dir *= -1.0
 		"ninachi":
-			velocity.x = _dir * 45.0
-			velocity.y = 60.0 if state == "attack" else sin(Time.get_ticks_msec() * 0.004) * 20.0
+			velocity.x = _dir * 2.6
+			velocity.y = -3.0 if state == "attack" else sin(Time.get_ticks_msec() * 0.004) * 1.2
 		"ildiz_tish":
-			velocity.y = -30.0 if state == "attack" else 0.0
+			velocity.y = 2.0 if state == "attack" else 0.0
 		"spor":
-			velocity = Vector2.ZERO
-			if state == "attack" and _timer > 0.4 and player != null:
+			velocity = Vector3.ZERO
+			if state == "attack" and _timer > 0.45 and player != null:
 				_spawn_spit(signf(player.global_position.x - global_position.x))
 		"shoxchi":
-			velocity.x = (_dir * 95.0) if state == "attack" else (_dir * 25.0)
-			if absf(global_position.x - _origin.x) > 48.0:
+			velocity.x = (_dir * 5.2) if state == "attack" else (_dir * 1.6)
+			if absf(global_position.x - _origin.x) > 3.0:
 				_dir *= -1.0
 		"barg":
-			velocity.x = _dir * 40.0
-			velocity.y = sin(Time.get_ticks_msec() * 0.005) * 35.0
+			velocity.x = _dir * 2.4
+			velocity.y = sin(Time.get_ticks_msec() * 0.005) * 1.8
 		"aks_soya":
 			if state == "attack" and player != null:
 				global_position.x = lerpf(global_position.x, player.global_position.x, 0.08)
 
+	if visual_pivot != null:
+		visual_pivot.rotation.y = PI * 0.5 if _dir > 0.0 else -PI * 0.5
+	if state == "patrol":
+		_play_anim("Walking_A" if absf(velocity.x) > 0.1 else "Idle")
 	move_and_slide()
 
 
+func _play_anim(anim_name: String) -> void:
+	if _anim_player != null and _anim_player.has_animation(anim_name):
+		if _anim_player.current_animation != anim_name:
+			_anim_player.play(anim_name, 0.1)
+
+
 func _spawn_spit(dir_x: float) -> void:
-	var proj := Area2D.new()
+	var proj := Area3D.new()
 	proj.add_to_group("hurtbox")
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(6, 6)
-	shape.shape = rect
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.2
+	shape.shape = sphere
 	proj.add_child(shape)
-	var vis := ColorRect.new()
-	vis.offset_left = -3
-	vis.offset_top = -3
-	vis.offset_right = 3
-	vis.offset_bottom = 3
-	vis.color = Color(0.6, 0.95, 0.35, 1.0)
-	proj.add_child(vis)
-	proj.global_position = global_position + Vector2(dir_x * 10.0, -4.0)
+	var mesh_inst := MeshInstance3D.new()
+	var smesh := SphereMesh.new()
+	smesh.radius = 0.18
+	smesh.height = 0.36
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.55, 1.0, 0.35)
+	mat.emission_enabled = true
+	mat.emission = Color(0.5, 1.0, 0.3)
+	mat.emission_energy_multiplier = 2.5
+	smesh.material = mat
+	mesh_inst.mesh = smesh
+	proj.add_child(mesh_inst)
+	proj.global_position = global_position + Vector3(dir_x * 0.8, 0.9, 0.0)
 	proj.body_entered.connect(func(b: Node) -> void:
 		if b.is_in_group("player") and b.has_method("take_damage"):
 			b.take_damage(1)
@@ -109,7 +146,7 @@ func _spawn_spit(dir_x: float) -> void:
 	)
 	get_parent().add_child(proj)
 	var tw := proj.create_tween()
-	tw.tween_property(proj, "position:x", proj.position.x + dir_x * 160.0, 1.2)
+	tw.tween_property(proj, "position:x", proj.position.x + dir_x * 9.0, 1.2)
 	tw.tween_callback(proj.queue_free)
 
 

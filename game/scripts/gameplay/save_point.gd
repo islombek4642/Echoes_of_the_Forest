@@ -1,4 +1,4 @@
-extends Area2D
+extends Area3D
 
 @export var room_id: String = "g01"
 var _player_inside: bool = false

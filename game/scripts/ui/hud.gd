@@ -1,20 +1,32 @@
 extends CanvasLayer
 
-@onready var health_label: Label = $TopBar/HealthLabel
-@onready var abilities_label: Label = $TopBar/AbilitiesLabel
-@onready var hint_label: Label = $HintLabel
-@onready var boss_bar: ProgressBar = $BossBar
+const ABILITY_LABELS := {
+	"double_jump": "Ikki marta sakrash",
+	"dash": "Dash",
+	"wall_climb": "Devorga tirmanish",
+	"special_attack": "Maxsus hujum",
+}
+
+@onready var root_control: Control = $Root
+@onready var health_label: Label = $Root/TopBar/HealthPanel/HealthLabel
+@onready var room_label: Label = $Root/TopBar/RoomLabel
+@onready var abilities_label: Label = $Root/TopBar/AbilitiesPanel/AbilitiesLabel
+@onready var hint_panel: PanelContainer = $Root/HintPanel
+@onready var hint_label: Label = $Root/HintPanel/HintLabel
+@onready var boss_bar: ProgressBar = $Root/BossBar
 
 var _hint_timer: float = 0.0
 
 
 func _ready() -> void:
+	if root_control != null:
+		root_control.theme = ModernTheme.build()
 	if is_inside_tree():
 		var gs := get_node_or_null("/root/GameState")
 		if gs != null:
 			gs.hint_requested.connect(_on_hint_requested)
-	if hint_label != null:
-		hint_label.text = ""
+	if hint_panel != null:
+		hint_panel.visible = false
 	if boss_bar != null:
 		boss_bar.visible = false
 	_refresh()
@@ -23,17 +35,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _hint_timer > 0.0:
 		_hint_timer -= delta
-		if _hint_timer <= 0.0 and hint_label != null:
-			hint_label.text = ""
+		if _hint_timer <= 0.0 and hint_panel != null:
+			hint_panel.visible = false
 	_refresh()
-
-
-const ABILITY_LABELS := {
-	"double_jump": "Ikki marta sakrash",
-	"dash": "Dash",
-	"wall_climb": "Devorga tirmanish",
-	"special_attack": "Maxsus hujum",
-}
 
 
 func _refresh() -> void:
@@ -41,8 +45,12 @@ func _refresh() -> void:
 		return
 	var sm := get_node_or_null("/root/SaveManager")
 	if sm != null:
+		var hp := int(sm.current_save.get("health", 5))
 		if health_label != null:
-			health_label.text = "Jon: %d/%d" % [int(sm.current_save.get("health", 5)), SaveRules.MAX_HEALTH]
+			health_label.text = "Jon: %d/%d" % [hp, SaveRules.MAX_HEALTH]
+		if room_label != null:
+			var rid := str(sm.current_save.get("room_id", "g01"))
+			room_label.text = WorldGraph.display_name(rid)
 		if abilities_label != null:
 			var ab: Array = sm.current_save.get("abilities", [])
 			var names: Array[String] = []
@@ -60,6 +68,7 @@ func _refresh() -> void:
 
 
 func _on_hint_requested(text: String) -> void:
-	if hint_label != null:
+	if hint_label != null and hint_panel != null:
 		hint_label.text = text
-		_hint_timer = 3.0
+		hint_panel.visible = true
+		_hint_timer = 3.5

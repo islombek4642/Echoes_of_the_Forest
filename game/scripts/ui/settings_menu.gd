@@ -13,6 +13,7 @@ var _binding_buttons: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	theme = ModernTheme.build()
 	var sm := get_node_or_null("/root/SaveManager")
 	if sm != null:
 		music_slider.value = float(sm.settings.get("music", 1.0))

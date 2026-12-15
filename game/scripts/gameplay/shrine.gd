@@ -1,4 +1,4 @@
-extends Area2D
+extends Area3D
 
 @export var ability: String = "double_jump"
 var _player_inside: Node = null

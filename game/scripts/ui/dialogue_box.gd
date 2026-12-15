@@ -7,6 +7,7 @@ extends Control
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	theme = ModernTheme.build()
 	visible = false
 	if close_btn != null:
 		close_btn.pressed.connect(close)

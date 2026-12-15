@@ -25,9 +25,9 @@ func run(runner: TestRunner) -> void:
 	var c04_packed: PackedScene = load("res://scenes/rooms/c04.tscn")
 	if c04_packed != null:
 		var c04 := c04_packed.instantiate()
-		var spawn := c04.get_node_or_null("Spawn") as Node2D
-		var gate := c04.get_node_or_null("InternalGate") as Node2D
-		runner.check(spawn != null and gate != null and spawn.position.distance_to(gate.position) > 80.0, "c04 Spawn is outside InternalGate")
+		var spawn := c04.get_node_or_null("Spawn") as Node3D
+		var gate := c04.get_node_or_null("InternalGate") as Node3D
+		runner.check(spawn != null and gate != null and spawn.position.distance_to(gate.position) > 5.0, "c04 Spawn is outside InternalGate")
 		c04.free()
 
 	# Important #4: AudioManager applies saved music/sfx volume on boot

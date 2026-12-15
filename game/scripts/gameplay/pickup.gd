@@ -1,11 +1,21 @@
-extends Area2D
+extends Area3D
 
 @export var kind: String = "shard"
 @export var pickup_id: String = ""
 
+var _t: float = 0.0
+@onready var visual: Node3D = $Visual
+
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if visual != null:
+		visual.rotation.y += 2.2 * delta
+		visual.position.y = 0.65 + sin(_t * 3.0) * 0.14
 
 
 func _on_body_entered(body: Node) -> void:

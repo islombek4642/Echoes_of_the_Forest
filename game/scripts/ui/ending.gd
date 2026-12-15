@@ -15,6 +15,7 @@ static func text_for(ending: String) -> String:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	theme = ModernTheme.build()
 	var sm := get_node_or_null("/root/SaveManager") if is_inside_tree() else null
 	var ending := str(sm.current_save.get("ending", "")) if sm != null else ""
 	if summary_label != null:

@@ -1,4 +1,4 @@
-extends Area2D
+extends Area3D
 
 @export var direction: String = "east"
 var _player_inside: bool = false
@@ -7,6 +7,9 @@ var _player_inside: bool = false
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	var lbl := get_node_or_null("Label3D") as Label3D
+	if lbl != null:
+		lbl.text = "E — Sharq →" if direction == "east" else "← G‘arb — E"
 
 
 func _on_body_entered(body: Node) -> void:
