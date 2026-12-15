@@ -37,6 +37,8 @@ func _ready() -> void:
 	if sm != null:
 		_health = int(sm.current_save.get("health", SaveRules.MAX_HEALTH))
 		_abilities = sm.current_save.get("abilities", []).duplicate()
+	if sprite != null and ResourceLoader.exists("res://assets/sprites/player.png"):
+		sprite.texture = load("res://assets/sprites/player.png")
 
 
 func health() -> int:

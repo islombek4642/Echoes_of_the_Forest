@@ -19,6 +19,9 @@ func _init() -> void:
 func _ready() -> void:
 	health = max_health
 	_origin = global_position
+	var tex_path := "res://assets/sprites/%s.png" % enemy_id
+	if sprite != null and ResourceLoader.exists(tex_path):
+		sprite.texture = load(tex_path)
 	var hit_area := get_node_or_null("ContactArea") as Area2D
 	if hit_area != null:
 		hit_area.body_entered.connect(_on_contact_body_entered)

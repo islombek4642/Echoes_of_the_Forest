@@ -22,6 +22,10 @@ func _ready() -> void:
 	var info: Dictionary = EnemyCatalog.bosses().get(boss_id, {})
 	max_health = int(info.get("max_health", 10))
 	health = max_health
+	var spr := get_node_or_null("Sprite2D") as Sprite2D
+	var tex_path := "res://assets/sprites/%s.png" % boss_id
+	if spr != null and ResourceLoader.exists(tex_path):
+		spr.texture = load(tex_path)
 	var hit_area := get_node_or_null("ContactArea") as Area2D
 	if hit_area != null:
 		hit_area.body_entered.connect(_on_contact_body_entered)
