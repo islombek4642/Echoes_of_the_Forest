@@ -27,11 +27,23 @@ func _ready() -> void:
 	_build_binding_rows()
 
 
+const ACTION_LABELS := {
+	"jump": "Sakrash",
+	"attack": "Hujum",
+	"dash": "Dash",
+	"special": "Maxsus hujum",
+	"interact": "Muloqot / eshik",
+	"map": "Xarita",
+	"quests": "Questlar",
+	"pause": "Pauza",
+}
+
+
 func _build_binding_rows() -> void:
 	for action in ["jump", "attack", "dash", "special", "interact", "map", "quests", "pause"]:
 		var row := HBoxContainer.new()
 		var lbl := Label.new()
-		lbl.text = action
+		lbl.text = str(ACTION_LABELS.get(action, action))
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var btn := Button.new()
 		btn.text = _action_key_label(action)

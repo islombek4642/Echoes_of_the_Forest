@@ -37,4 +37,7 @@ func collect() -> void:
 			var qm := get_node_or_null("/root/QuestManager")
 			if qm != null:
 				qm.notify("lore_changed", {"lore": lore})
+		var dlg := get_tree().root.find_child("DialogueBox", true, false)
+		if dlg != null and dlg.has_method("open_entry"):
+			dlg.open_entry(pickup_id)
 	queue_free()

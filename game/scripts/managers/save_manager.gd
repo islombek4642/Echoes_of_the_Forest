@@ -51,6 +51,10 @@ func save_settings() -> void:
 
 
 func apply_settings() -> void:
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am != null:
+		am.set_music_volume(float(settings.get("music", 1.0)))
+		am.set_sfx_volume(float(settings.get("sfx", 1.0)))
 	if DisplayServer.get_name() != "headless":
 		var fs := bool(settings.get("fullscreen", false))
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED)

@@ -28,6 +28,14 @@ func _process(delta: float) -> void:
 	_refresh()
 
 
+const ABILITY_LABELS := {
+	"double_jump": "Ikki marta sakrash",
+	"dash": "Dash",
+	"wall_climb": "Devorga tirmanish",
+	"special_attack": "Maxsus hujum",
+}
+
+
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
@@ -37,7 +45,10 @@ func _refresh() -> void:
 			health_label.text = "Jon: %d/%d" % [int(sm.current_save.get("health", 5)), SaveRules.MAX_HEALTH]
 		if abilities_label != null:
 			var ab: Array = sm.current_save.get("abilities", [])
-			abilities_label.text = "Qobiliyat: " + (", ".join(ab) if ab.size() > 0 else "yo‘q")
+			var names: Array[String] = []
+			for a in ab:
+				names.append(str(ABILITY_LABELS.get(a, a)))
+			abilities_label.text = "Qobiliyat: " + (", ".join(names) if names.size() > 0 else "yo‘q")
 	var boss := get_tree().get_first_node_in_group("boss")
 	if boss_bar != null:
 		if boss != null and is_instance_valid(boss):

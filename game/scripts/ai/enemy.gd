@@ -70,6 +70,8 @@ func _physics_process(delta: float) -> void:
 			velocity.y = -30.0 if state == "attack" else 0.0
 		"spor":
 			velocity = Vector2.ZERO
+			if state == "attack" and _timer > 0.4 and player != null:
+				_spawn_spit(signf(player.global_position.x - global_position.x))
 		"shoxchi":
 			velocity.x = (_dir * 95.0) if state == "attack" else (_dir * 25.0)
 			if absf(global_position.x - _origin.x) > 48.0:
@@ -82,6 +84,33 @@ func _physics_process(delta: float) -> void:
 				global_position.x = lerpf(global_position.x, player.global_position.x, 0.08)
 
 	move_and_slide()
+
+
+func _spawn_spit(dir_x: float) -> void:
+	var proj := Area2D.new()
+	proj.add_to_group("hurtbox")
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(6, 6)
+	shape.shape = rect
+	proj.add_child(shape)
+	var vis := ColorRect.new()
+	vis.offset_left = -3
+	vis.offset_top = -3
+	vis.offset_right = 3
+	vis.offset_bottom = 3
+	vis.color = Color(0.6, 0.95, 0.35, 1.0)
+	proj.add_child(vis)
+	proj.global_position = global_position + Vector2(dir_x * 10.0, -4.0)
+	proj.body_entered.connect(func(b: Node) -> void:
+		if b.is_in_group("player") and b.has_method("take_damage"):
+			b.take_damage(1)
+			proj.queue_free()
+	)
+	get_parent().add_child(proj)
+	var tw := proj.create_tween()
+	tw.tween_property(proj, "position:x", proj.position.x + dir_x * 160.0, 1.2)
+	tw.tween_callback(proj.queue_free)
 
 
 func _on_contact_body_entered(body: Node) -> void:

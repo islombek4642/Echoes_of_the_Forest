@@ -7,7 +7,7 @@ extends Control
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	resume_btn.pressed.connect(_on_resume)
 	reload_btn.pressed.connect(_on_to_save_point)
@@ -17,6 +17,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
+		if find_child("Settings", true, false) != null:
+			return
 		var gs := get_node_or_null("/root/GameState")
 		if gs == null:
 			return

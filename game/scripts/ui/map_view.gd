@@ -9,13 +9,16 @@ static func revealed_count(revealed: Array) -> int:
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("map"):
+		var gs := get_node_or_null("/root/GameState") if is_inside_tree() else null
+		if not visible and gs != null and gs.mode != "playing":
+			return
 		visible = not visible
 		if visible:
 			refresh()

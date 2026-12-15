@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/room_controller.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="2"]
@@ -6,6 +6,15 @@
 
 [sub_resource type="RectangleShape2D" id="floor"]
 size = Vector2(480, 24)
+
+[sub_resource type="RectangleShape2D" id="wall"]
+size = Vector2(16, 270)
+
+[sub_resource type="RectangleShape2D" id="ledge"]
+size = Vector2(160, 24)
+
+[sub_resource type="RectangleShape2D" id="gate"]
+size = Vector2(96, 48)
 
 [node name="n03" type="Node2D"]
 script = ExtResource("1")
@@ -18,11 +27,41 @@ color = Color(0.16, 0.12, 0.07, 1)
 
 [node name="TileMapLayer" type="TileMapLayer" parent="."]
 
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-8, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(488, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("wall")
+
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(240, 258)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
 shape = SubResource("floor")
+
+[node name="ShaftWall" type="StaticBody2D" parent="."]
+position = Vector2(240, 180)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShaftWall"]
+shape = SubResource("gate")
+
+[node name="InternalGate" type="Area2D" parent="."]
+position = Vector2(240, 140)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InternalGate"]
+shape = SubResource("gate")
+
+[node name="Pit" type="Area2D" parent="."]
+position = Vector2(240, 268)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pit"]
+shape = SubResource("ledge")
 
 [node name="Spawn" type="Marker2D" parent="."]
 position = Vector2(56, 228)
@@ -42,18 +81,6 @@ direction = "east"
 position = Vector2(310, 234)
 kind = "shard"
 pickup_id = "shard_n03"
-
-[node name="InternalGate" type="Area2D" parent="."]
-position = Vector2(240, 220)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="InternalGate"]
-shape = SubResource("floor")
-
-[node name="Pit" type="Area2D" parent="."]
-position = Vector2(240, 268)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Pit"]
-shape = SubResource("floor")
 
 [node name="EnemySpawn1" type="Marker2D" parent="."]
 position = Vector2(200, 228)

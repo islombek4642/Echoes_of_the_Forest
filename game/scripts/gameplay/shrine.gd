@@ -25,10 +25,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+const ABILITY_LABELS := {
+	"double_jump": "Ikki marta sakrash",
+	"dash": "Dash",
+	"wall_climb": "Devorga tirmanish",
+	"special_attack": "Maxsus hujum",
+}
+
+
 func interact(player: Node) -> void:
 	var sm := get_node_or_null("/root/SaveManager")
+	var gs := get_node_or_null("/root/GameState")
 	var owned: Array = sm.current_save.get("abilities", []) if sm != null else []
 	if not AbilityRules.can_unlock(owned, ability):
+		if gs != null:
+			gs.show_hint("Avval oldingi ziyoratgohni oching")
 		return
 	if player != null and player.has_method("grant_ability"):
 		player.grant_ability(ability)
@@ -38,6 +49,5 @@ func interact(player: Node) -> void:
 	var qm := get_node_or_null("/root/QuestManager")
 	if qm != null:
 		qm.notify("ability_gained", {"ability": ability})
-	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
-		gs.show_hint("Qobiliyat ochildi: " + ability)
+		gs.show_hint("Qobiliyat ochildi: " + str(ABILITY_LABELS.get(ability, ability)))

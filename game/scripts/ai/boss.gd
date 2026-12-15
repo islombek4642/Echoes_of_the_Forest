@@ -33,6 +33,9 @@ func _ready() -> void:
 
 func set_window(open: bool) -> void:
 	_window_open = open
+	var spr := get_node_or_null("Sprite2D") as Sprite2D
+	if spr != null:
+		spr.modulate = Color(1.0, 1.0, 1.0, 1.0) if open else Color(0.45, 0.35, 0.55, 1.0)
 
 
 func apply_hit(kind: String) -> int:
@@ -57,11 +60,23 @@ func _physics_process(delta: float) -> void:
 	if boss_id == "forest_heart" and _timer <= 0.0:
 		set_window(not _window_open)
 		_timer = 1.5 if _window_open else 2.2
-	elif boss_id in ["echo", "branch_king"]:
-		velocity.x = _dir * 65.0 * speed_mult
+	elif boss_id == "root_warden":
+		velocity.x = _dir * 35.0 * speed_mult
 		if _timer <= 0.0:
 			_dir *= -1.0
-			_timer = 1.6
+			_timer = 1.8
+		move_and_slide()
+	elif boss_id == "echo":
+		velocity.x = _dir * (110.0 if _timer < 0.4 else 55.0) * speed_mult
+		if _timer <= 0.0:
+			_dir *= -1.0
+			_timer = 1.4
+		move_and_slide()
+	elif boss_id == "branch_king":
+		velocity.x = _dir * 130.0 * speed_mult
+		if _timer <= 0.0:
+			_dir *= -1.0
+			_timer = 1.3
 		move_and_slide()
 
 
