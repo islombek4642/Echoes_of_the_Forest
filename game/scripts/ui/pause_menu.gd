@@ -1,0 +1,72 @@
+extends Control
+
+@onready var resume_btn: Button = $Panel/VBox/Resume
+@onready var reload_btn: Button = $Panel/VBox/ToSavePoint
+@onready var settings_btn: Button = $Panel/VBox/Settings
+@onready var title_btn: Button = $Panel/VBox/Title
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	visible = false
+	resume_btn.pressed.connect(_on_resume)
+	reload_btn.pressed.connect(_on_to_save_point)
+	settings_btn.pressed.connect(_on_settings)
+	title_btn.pressed.connect(_on_title)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		var gs := get_node_or_null("/root/GameState")
+		if gs == null:
+			return
+		if gs.mode == "playing":
+			open_pause()
+			get_viewport().set_input_as_handled()
+		elif gs.mode == "paused":
+			_on_resume()
+			get_viewport().set_input_as_handled()
+
+
+func open_pause() -> void:
+	visible = true
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.set_mode("paused")
+
+
+func _on_resume() -> void:
+	visible = false
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.set_mode("playing")
+
+
+func _on_to_save_point() -> void:
+	var sm := get_node_or_null("/root/SaveManager")
+	if sm != null:
+		var res: Dictionary = sm.read_save()
+		if res.get("ok", false):
+			sm.current_save = SaveRules.death_snapshot(res["data"])
+		else:
+			sm.current_save = SaveRules.death_snapshot(sm.current_save)
+	visible = false
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.set_mode("playing")
+		var room := str(sm.current_save.get("room_id", "g01")) if sm != null else "g01"
+		gs.load_room(room)
+
+
+func _on_settings() -> void:
+	var settings_scene: PackedScene = load("res://scenes/main/settings.tscn")
+	if settings_scene != null:
+		add_child(settings_scene.instantiate())
+
+
+func _on_title() -> void:
+	visible = false
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.set_mode("menu")
+	get_tree().change_scene_to_file("res://scenes/main/title.tscn")
