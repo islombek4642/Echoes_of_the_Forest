@@ -1,0 +1,42 @@
+extends Area2D
+
+@export var direction: String = "east"
+var _player_inside: bool = false
+
+
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+
+func _on_body_entered(body: Node) -> void:
+	if body.is_in_group("player"):
+		_player_inside = true
+
+
+func _on_body_exited(body: Node) -> void:
+	if body.is_in_group("player"):
+		_player_inside = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _player_inside and event.is_action_pressed("interact"):
+		try_enter()
+		get_viewport().set_input_as_handled()
+
+
+func try_enter() -> void:
+	var sm := get_node_or_null("/root/SaveManager")
+	var gs := get_node_or_null("/root/GameState")
+	var from_id := "g01"
+	var p := get_parent()
+	if p != null and p.get("room_id") != null:
+		from_id = str(p.get("room_id"))
+	var state: Dictionary = sm.current_save if sm != null else SaveRules.new_game()
+	var res: Dictionary = RoomLoader.change_room(from_id, direction, state, get_tree())
+	if res.get("ok", false):
+		if gs != null:
+			gs.load_room(str(res["room_id"]))
+	else:
+		if gs != null:
+			gs.show_hint(str(res.get("reason", "")))
