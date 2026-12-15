@@ -167,6 +167,10 @@ for rid, cfg in rooms.items():
             '[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]',
             'shape = SubResource("floor_full")',
             "",
+            '[node name="SubFloor" type="CSGBox3D" parent="."]',
+            "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.0, 0)",
+            "size = Vector3(32, 7.2, 6)",
+            "",
             '[node name="ShaftWall" type="StaticBody3D" parent="."]',
             "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)",
             "",
@@ -202,6 +206,10 @@ for rid, cfg in rooms.items():
             "",
             '[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]',
             'shape = SubResource("floor_full")',
+            "",
+            '[node name="SubFloor" type="CSGBox3D" parent="."]',
+            "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.0, 0)",
+            "size = Vector3(32, 7.2, 6)",
             "",
         ]
 

@@ -4,6 +4,7 @@ extends Control
 @onready var reload_btn: Button = $Panel/VBox/ToSavePoint
 @onready var settings_btn: Button = $Panel/VBox/Settings
 @onready var title_btn: Button = $Panel/VBox/Title
+@onready var quit_btn: Button = $Panel/VBox/Quit
 
 
 func _ready() -> void:
@@ -14,6 +15,8 @@ func _ready() -> void:
 	reload_btn.pressed.connect(_on_to_save_point)
 	settings_btn.pressed.connect(_on_settings)
 	title_btn.pressed.connect(_on_title)
+	if quit_btn != null:
+		quit_btn.pressed.connect(func() -> void: get_tree().quit())
 
 
 func _unhandled_input(event: InputEvent) -> void:

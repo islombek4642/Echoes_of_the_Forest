@@ -14,6 +14,7 @@ const ABILITY_LABELS := {
 @onready var hint_panel: PanelContainer = $Root/HintPanel
 @onready var hint_label: Label = $Root/HintPanel/HintLabel
 @onready var boss_bar: ProgressBar = $Root/BossBar
+@onready var menu_button: Button = $Root/TopBar/MenuButton
 
 var _hint_timer: float = 0.0
 
@@ -29,7 +30,15 @@ func _ready() -> void:
 		hint_panel.visible = false
 	if boss_bar != null:
 		boss_bar.visible = false
+	if menu_button != null:
+		menu_button.pressed.connect(_on_menu_pressed)
 	_refresh()
+
+
+func _on_menu_pressed() -> void:
+	var pm := find_child("PauseMenu", true, false)
+	if pm != null and pm.has_method("open_pause"):
+		pm.open_pause()
 
 
 func _process(delta: float) -> void:
