@@ -36,6 +36,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open_pause() -> void:
 	visible = true
+	if resume_btn != null:
+		resume_btn.grab_focus()
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
 		gs.set_mode("paused")
@@ -75,4 +77,4 @@ func _on_title() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
 		gs.set_mode("menu")
-	get_tree().change_scene_to_file("res://scenes/main/title.tscn")
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/main/title.tscn")

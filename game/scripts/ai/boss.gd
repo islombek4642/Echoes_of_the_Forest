@@ -135,6 +135,6 @@ func _on_boss_defeated() -> void:
 				var gs := get_node_or_null("/root/GameState")
 				if gs != null:
 					gs.set_mode("ending")
-				get_tree().change_scene_to_file("res://scenes/main/ending.tscn")
+				get_tree().call_deferred("change_scene_to_file", "res://scenes/main/ending.tscn")
 	defeated.emit(boss_id)
 	queue_free()

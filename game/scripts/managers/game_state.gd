@@ -50,7 +50,7 @@ func continue_game() -> void:
 	var target: String = SaveRules.continue_target(sm.current_save)
 	if target == "ending":
 		set_mode("ending")
-		get_tree().change_scene_to_file("res://scenes/main/ending.tscn")
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/main/ending.tscn")
 	else:
 		set_mode("playing")
 		load_room(target)
@@ -67,5 +67,5 @@ func load_room(room_id: String) -> void:
 	if qm != null:
 		qm.notify("enter_room", {"room_id": room_id})
 	var room_path := "res://scenes/rooms/%s.tscn" % room_id
-	if ResourceLoader.exists(room_path):
-		get_tree().change_scene_to_file(room_path)
+	if ResourceLoader.exists(room_path) and get_tree() != null:
+		get_tree().call_deferred("change_scene_to_file", room_path)

@@ -123,7 +123,7 @@ func _spawn_actors() -> void:
 				var packed: PackedScene = load(path)
 				if packed != null:
 					var inst := packed.instantiate() as Node3D
-					inst.global_position = (child as Node3D).global_position
+					inst.position = (child as Node3D).position
 					add_child(inst)
 		elif child.name == "BossSpawn" and child.has_meta("kind"):
 			var boss_id := str(child.get_meta("kind"))
@@ -135,7 +135,7 @@ func _spawn_actors() -> void:
 					var bpacked: PackedScene = load(bpath)
 					if bpacked != null:
 						var binst := bpacked.instantiate() as Node3D
-						binst.global_position = (child as Node3D).global_position
+						binst.position = (child as Node3D).position
 						add_child(binst)
 
 
@@ -159,8 +159,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if room_id == "h04" and event.is_action_pressed("interact"):
 		var dlg := find_child("DialogueBox", true, false)
 		if dlg != null and dlg.has_method("open_entry"):
+			var vp := get_viewport()
+			if vp != null:
+				vp.set_input_as_handled()
 			dlg.open_entry("h04")
-			get_viewport().set_input_as_handled()
 
 
 func _maybe_show_tutorial() -> void:

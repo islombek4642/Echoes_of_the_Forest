@@ -24,8 +24,10 @@ func _on_body_exited(body: Node) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _player_inside and event.is_action_pressed("interact"):
+		var vp := get_viewport()
+		if vp != null:
+			vp.set_input_as_handled()
 		try_enter()
-		get_viewport().set_input_as_handled()
 
 
 func try_enter() -> void:

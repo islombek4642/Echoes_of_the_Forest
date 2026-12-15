@@ -32,8 +32,9 @@ func _process(delta: float) -> void:
 			facing = float(player.get("_facing"))
 		var target_x := clampf(player.global_position.x + facing * look_ahead, min_x, max_x)
 		var target_y := clampf(player.global_position.y + _base_offset.y, 1.8, 7.5)
-		global_position.x = lerpf(global_position.x, target_x, clampf(follow_speed * delta, 0.0, 1.0))
-		global_position.y = lerpf(global_position.y, target_y, clampf(follow_speed * delta, 0.0, 1.0))
+		var smooth := 1.0 - exp(-follow_speed * delta)
+		global_position.x = lerpf(global_position.x, target_x, smooth)
+		global_position.y = lerpf(global_position.y, target_y, smooth)
 		global_position.z = _base_offset.z
 
 	if trauma > 0.0:
